@@ -33,6 +33,29 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platforms;android-34" "build-tools;34.0.0"
 
+      - name: Usar espejo de Maven (evita el error 429)
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          cat > settings.gradle.kts <<'KTS'
+          pluginManagement {
+              repositories {
+                  google()
+                  maven("https://maven-central.storage-download.googleapis.com/maven2/")
+                  gradlePluginPortal()
+                  mavenCentral()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  maven("https://maven-central.storage-download.googleapis.com/maven2/")
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "TeleVentana"
+          include(":app")
+          KTS
+
       - name: Compilar
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
